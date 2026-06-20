@@ -1,0 +1,66 @@
+import java.util.*;
+
+public class CO4_AirlineRouteOptimization {
+    static final int INF = 99999;
+
+    // 1. Dijkstra's: Single-source shortest path (non-negative weights)
+    static void dijkstra(int[][] graph, int src, int V) {
+        int[] dist = new int[V];
+        Arrays.fill(dist, INF);
+        dist[src] = 0;
+        boolean[] visited = new boolean[V];
+
+        for (int i = 0; i < V; i++) {
+            int u = -1;
+            for (int v = 0; v < V; v++)
+                if (!visited[v] && (u == -1 || dist[v] < dist[u])) u = v;
+            
+            visited[u] = true;
+            for (int v = 0; v < V; v++)
+                if (graph[u][v] != 0 && dist[u] + graph[u][v] < dist[v])
+                    dist[v] = dist[u] + graph[u][v];
+        }
+        System.out.println("Dijkstra (Shortest path from Source 0): " + Arrays.toString(dist));
+    }
+
+    // 2. Bellman-Ford: Handles potential negative weight edges
+    static void bellmanFord(int[][] edges, int V, int src) {
+        int[] dist = new int[V];
+        Arrays.fill(dist, INF);
+        dist[src] = 0;
+
+        for (int i = 1; i < V; i++) {
+            for (int[] edge : edges) {
+                if (dist[edge[0]] + edge[2] < dist[edge[1]])
+                    dist[edge[1]] = dist[edge[0]] + edge[2];
+            }
+        }
+        System.out.println("Bellman-Ford (Paths with surcharges): " + Arrays.toString(dist));
+    }
+
+    // 3. Floyd-Warshall: All-pairs shortest path matrix
+    static void floydWarshall(int[][] graph, int V) {
+        int[][] dist = new int[V][V];
+        for (int i = 0; i < V; i++) dist[i] = graph[i].clone();
+
+        for (int k = 0; k < V; k++)
+            for (int i = 0; i < V; i++)
+                for (int j = 0; j < V; j++)
+                    if (dist[i][k] + dist[k][j] < dist[i][j])
+                        dist[i][j] = dist[i][k] + dist[k][j];
+
+        System.out.println("Floyd-Warshall (All-pairs connectivity matrix):");
+        for (int[] row : dist) System.out.println(Arrays.toString(row));
+    }
+
+    public static void main(String[] args) {
+        int V = 4;
+        int[][] graph = {{0, 5, INF, 10}, {INF, 0, 3, INF}, {INF, INF, 0, 1}, {INF, INF, INF, 0}};
+        int[][] edges = {{0, 1, 5}, {0, 3, 10}, {1, 2, 3}, {2, 3, 1}};
+
+        System.out.println("=== CO4: AIRLINE ROUTE NETWORK OPTIMIZATION ===");
+        dijkstra(graph, 0, V);
+        bellmanFord(edges, V, 0);
+        floydWarshall(graph, V);
+    }
+}
